@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import toast from 'react-hot-toast'
 
 import { useStudyStore } from '../store/useStudyStore'
+import { useToastStore } from '../store/useToastStore'
 
 type SortOption = 'newest' | 'oldest' | 'name' | 'lastStudied'
 
@@ -13,6 +13,8 @@ function DecksPage() {
   const addDeck = useStudyStore((state) => state.addDeck)
   const updateDeck = useStudyStore((state) => state.updateDeck)
   const deleteDeck = useStudyStore((state) => state.deleteDeck)
+
+  const showToast = useToastStore((state) => state.showToast)
 
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
@@ -99,7 +101,7 @@ function DecksPage() {
 
   function handleAddDeck() {
     if (title.trim() === '') {
-      toast.error('Deck title is required')
+      showToast('Deck title is required', 'error')
       return
     }
 
@@ -109,7 +111,7 @@ function DecksPage() {
       category: category.trim() || undefined,
     })
 
-    toast.success('Deck created')
+    showToast('Deck created', 'success')
 
     setTitle('')
     setDescription('')
@@ -138,7 +140,7 @@ function DecksPage() {
     if (!editingDeckId) return
 
     if (editTitle.trim() === '') {
-      toast.error('Deck title is required')
+      showToast('Deck title is required', 'error')
       return
     }
 
@@ -148,7 +150,7 @@ function DecksPage() {
       category: editCategory.trim() || undefined,
     })
 
-    toast.success('Deck updated')
+    showToast('Deck updated', 'success')
 
     cancelEditing()
   }
@@ -162,7 +164,7 @@ function DecksPage() {
 
     deleteDeck(deckId)
 
-    toast.success('Deck deleted')
+    showToast('Deck deleted', 'success')
   }
 
   return (

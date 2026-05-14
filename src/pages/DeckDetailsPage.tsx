@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import toast from 'react-hot-toast'
 
 import { useStudyStore } from '../store/useStudyStore'
+import { useToastStore } from '../store/useToastStore'
 import type { CardDifficulty } from '../types/study'
 
 function DeckDetailsPage() {
@@ -15,6 +15,8 @@ function DeckDetailsPage() {
   const updateCard = useStudyStore((state) => state.updateCard)
   const deleteCard = useStudyStore((state) => state.deleteCard)
   const deleteCards = useStudyStore((state) => state.deleteCards)
+
+  const showToast = useToastStore((state) => state.showToast)
 
   const [front, setFront] = useState('')
   const [back, setBack] = useState('')
@@ -53,12 +55,12 @@ function DeckDetailsPage() {
     if (!deckId) return
 
     if (front.trim() === '') {
-      toast.error('Front is required')
+      showToast('Front is required', 'error')
       return
     }
 
     if (back.trim() === '') {
-      toast.error('Back is required')
+      showToast('Back is required', 'error')
       return
     }
 
@@ -70,7 +72,7 @@ function DeckDetailsPage() {
       difficulty,
     })
 
-    toast.success('Card added')
+    showToast('Card added', 'success')
 
     setFront('')
     setBack('')
@@ -102,12 +104,12 @@ function DeckDetailsPage() {
     if (!editingCardId) return
 
     if (editFront.trim() === '') {
-      toast.error('Front is required')
+      showToast('Front is required', 'error')
       return
     }
 
     if (editBack.trim() === '') {
-      toast.error('Back is required')
+      showToast('Back is required', 'error')
       return
     }
 
@@ -118,7 +120,7 @@ function DeckDetailsPage() {
       difficulty: editDifficulty,
     })
 
-    toast.success('Card updated')
+    showToast('Card updated', 'success')
 
     cancelEditingCard()
   }
@@ -132,7 +134,7 @@ function DeckDetailsPage() {
 
     deleteCard(cardId)
 
-    toast.success('Card deleted')
+    showToast('Card deleted', 'success')
 
     setSelectedCardIds((currentIds) =>
       currentIds.filter((id) => id !== cardId),
@@ -164,7 +166,7 @@ function DeckDetailsPage() {
 
   function handleBulkDelete() {
     if (selectedCardIds.length === 0) {
-      toast.error('No cards selected')
+      showToast('No cards selected', 'error')
       return
     }
 
@@ -176,7 +178,7 @@ function DeckDetailsPage() {
 
     deleteCards(selectedCardIds)
 
-    toast.success('Selected cards deleted')
+    showToast('Selected cards deleted', 'success')
 
     setSelectedCardIds([])
     setFlippedCardIds([])

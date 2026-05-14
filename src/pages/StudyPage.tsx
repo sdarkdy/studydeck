@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react'
-import toast from 'react-hot-toast'
+import { useEffect, useMemo, useState } from 'react'
 
 import { useStudyStore } from '../store/useStudyStore'
+import { useToastStore } from '../store/useToastStore'
 import type { StudyRating } from '../types/study'
 
 type StudyMode = 'all' | 'due' | 'newDue'
@@ -15,6 +15,8 @@ function StudyPage() {
   const decks = useStudyStore((state) => state.decks)
   const cards = useStudyStore((state) => state.cards)
   const reviewCard = useStudyStore((state) => state.reviewCard)
+
+  const showToast = useToastStore((state) => state.showToast)
 
   const [selectedDeckId, setSelectedDeckId] = useState('')
   const [studyMode, setStudyMode] = useState<StudyMode>('newDue')
@@ -79,12 +81,12 @@ function StudyPage() {
 
   function startSession() {
     if (!selectedDeckId) {
-      toast.error('Choose a deck first')
+      showToast('Choose a deck first', 'error')
       return
     }
 
     if (cardsForSelectedMode.length === 0) {
-      toast.error('No cards available for this study mode')
+      showToast('No cards available for this study mode', 'error')
       return
     }
 
@@ -95,7 +97,7 @@ function StudyPage() {
     setSessionStartedAt(new Date())
     setSessionEndedAt(null)
 
-    toast.success('Study session started')
+    showToast('Study session started', 'success')
   }
 
   function resetSession() {
@@ -105,13 +107,15 @@ function StudyPage() {
     setRatings([])
     setSessionStartedAt(null)
     setSessionEndedAt(null)
+
+    showToast('Study session exited', 'info')
   }
 
   function handleRating(rating: StudyRating) {
     if (!currentCard) return
 
     reviewCard(currentCard.id, rating)
-    toast.success('Review saved')
+    showToast('Review saved', 'success')
 
     setRatings((currentRatings) => [...currentRatings, rating])
     setIsAnswerVisible(false)
@@ -120,12 +124,65 @@ function StudyPage() {
 
     if (nextIndex >= sessionCards.length) {
       setSessionEndedAt(new Date())
-      toast.success('Session complete')
+      showToast('Session complete', 'success')
       return
     }
 
     setCurrentIndex(nextIndex)
   }
+
+  useEffect(() => {
+    function handleKeyDown(event: KeyboardEvent) {
+      const target = event.target as HTMLElement
+
+      const isTyping =
+        target.tagName === 'INPUT' ||
+        target.tagName === 'TEXTAREA' ||
+        target.tagName === 'SELECT'
+
+      if (isTyping) return
+      if (!isSessionActive || !currentCard) return
+
+      if (event.code === 'Space') {
+        event.preventDefault()
+
+        if (!isAnswerVisible) {
+          setIsAnswerVisible(true)
+        }
+
+        return
+      }
+
+      if (event.key === 'Escape') {
+        resetSession()
+        return
+      }
+
+      if (!isAnswerVisible) return
+
+      if (event.key === '1') {
+        handleRating('again')
+      }
+
+      if (event.key === '2') {
+        handleRating('hard')
+      }
+
+      if (event.key === '3') {
+        handleRating('good')
+      }
+
+      if (event.key === '4') {
+        handleRating('easy')
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [isSessionActive, currentCard, isAnswerVisible, currentIndex, sessionCards])
 
   function getSessionTimeText() {
     if (!sessionStartedAt || !sessionEndedAt) return '0 seconds'
@@ -268,6 +325,11 @@ function StudyPage() {
 
               <p className="mt-1 text-sm text-slate-500">
                 Progress: {progressText}
+              </p>
+
+              <p className="mt-1 text-xs text-slate-400">
+                Shortcuts: Space = show answer, 1 = Again, 2 = Hard, 3 =
+                Good, 4 = Easy, Esc = exit
               </p>
             </div>
 

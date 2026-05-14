@@ -38,12 +38,14 @@ type UpdateCardInput = {
 
 type StudyState = {
   username: string | null
+  theme: 'light' | 'dark'
   decks: Deck[]
   cards: Card[]
   reviews: StudyReview[]
 
   setUsername: (username: string) => void
   clearUsername: () => void
+  toggleTheme: () => void
 
   addDeck: (input: CreateDeckInput) => void
   updateDeck: (deckId: string, input: UpdateDeckInput) => void
@@ -131,6 +133,7 @@ export const useStudyStore = create<StudyState>()(
     (set, get) => {
       return {
         username: null,
+        theme: 'light',
         decks: [],
         cards: [],
         reviews: [],
@@ -144,6 +147,14 @@ export const useStudyStore = create<StudyState>()(
         clearUsername: () => {
           set({
             username: null,
+          })
+        },
+
+        toggleTheme: () => {
+          set((state) => {
+            return {
+              theme: state.theme === 'light' ? 'dark' : 'light',
+            }
           })
         },
 

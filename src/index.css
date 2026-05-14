@@ -9,3 +9,81 @@ body {
   min-width: 320px;
   min-height: 100vh;
 }
+@import "tailwindcss";
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+/* Dark mode global fixes */
+
+.dark .bg-white {
+  background-color: rgb(15 23 42); /* slate-900 */
+  color: rgb(241 245 249); /* slate-100 */
+}
+
+.dark .bg-slate-50 {
+  background-color: rgb(30 41 59); /* slate-800 */
+  color: rgb(226 232 240); /* slate-200 */
+}
+
+.dark .bg-slate-100 {
+  background-color: rgb(51 65 85); /* slate-700 */
+  color: rgb(226 232 240);
+}
+
+.dark .text-slate-900 {
+  color: rgb(241 245 249);
+}
+
+.dark .text-slate-700 {
+  color: rgb(226 232 240);
+}
+
+.dark .text-slate-600 {
+  color: rgb(203 213 225);
+}
+
+.dark .text-slate-500,
+.dark .text-slate-400 {
+  color: rgb(148 163 184);
+}
+
+.dark .border-slate-300,
+.dark .border-slate-200 {
+  border-color: rgb(51 65 85);
+}
+
+.dark input,
+.dark textarea,
+.dark select {
+  background-color: rgb(15 23 42);
+  color: rgb(241 245 249);
+  border-color: rgb(71 85 105);
+}
+
+.dark input::placeholder,
+.dark textarea::placeholder {
+  color: rgb(100 116 139);
+}
+
+.dark button.bg-slate-900,
+.dark a.bg-slate-900 {
+  background-color: rgb(241 245 249);
+  color: rgb(15 23 42);
+}
+
+.dark button.bg-slate-900:hover,
+.dark a.bg-slate-900:hover {
+  background-color: rgb(226 232 240);
+}
+
+.dark .shadow {
+  box-shadow: none;
+}
