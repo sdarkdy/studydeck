@@ -1,217 +1,223 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from "react";
 
-import { useStudyStore } from '../store/useStudyStore'
-import { useToastStore } from '../store/useToastStore'
-import type { StudyRating } from '../types/study'
+import { useStudyStore } from "../store/useStudyStore";
+import { useToastStore } from "../store/useToastStore";
+import type { StudyRating } from "../types/study";
 
-type StudyMode = 'all' | 'due' | 'newDue'
+type StudyMode = "all" | "due" | "newDue";
 
 function isCardDue(dueDate: string) {
-  return new Date(dueDate).getTime() <= Date.now()
+  return new Date(dueDate).getTime() <= Date.now();
 }
 
 function StudyPage() {
-  const username = useStudyStore((state) => state.username)
-  const decks = useStudyStore((state) => state.decks)
-  const cards = useStudyStore((state) => state.cards)
-  const reviewCard = useStudyStore((state) => state.reviewCard)
+  const username = useStudyStore((state) => state.username);
+  const decks = useStudyStore((state) => state.decks);
+  const cards = useStudyStore((state) => state.cards);
+  const reviewCard = useStudyStore((state) => state.reviewCard);
 
-  const showToast = useToastStore((state) => state.showToast)
+  const showToast = useToastStore((state) => state.showToast);
 
-  const [selectedDeckId, setSelectedDeckId] = useState('')
-  const [studyMode, setStudyMode] = useState<StudyMode>('newDue')
-  const [sessionCardIds, setSessionCardIds] = useState<string[]>([])
-  const [currentIndex, setCurrentIndex] = useState(0)
-  const [isAnswerVisible, setIsAnswerVisible] = useState(false)
-  const [ratings, setRatings] = useState<StudyRating[]>([])
-  const [sessionStartedAt, setSessionStartedAt] = useState<Date | null>(null)
-  const [sessionEndedAt, setSessionEndedAt] = useState<Date | null>(null)
+  const [selectedDeckId, setSelectedDeckId] = useState("");
+  const [studyMode, setStudyMode] = useState<StudyMode>("newDue");
+  const [sessionCardIds, setSessionCardIds] = useState<string[]>([]);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [isAnswerVisible, setIsAnswerVisible] = useState(false);
+  const [ratings, setRatings] = useState<StudyRating[]>([]);
+  const [sessionStartedAt, setSessionStartedAt] = useState<Date | null>(null);
+  const [sessionEndedAt, setSessionEndedAt] = useState<Date | null>(null);
 
   const userDecks = useMemo(() => {
-    return decks.filter((deck) => deck.owner === username)
-  }, [decks, username])
+    return decks.filter((deck) => deck.owner === username);
+  }, [decks, username]);
 
-  const selectedDeck = userDecks.find((deck) => deck.id === selectedDeckId)
+  const selectedDeck = userDecks.find((deck) => deck.id === selectedDeckId);
 
   const selectedDeckCards = useMemo(() => {
     return cards.filter(
       (card) => card.deckId === selectedDeckId && card.owner === username,
-    )
-  }, [cards, selectedDeckId, username])
+    );
+  }, [cards, selectedDeckId, username]);
 
   const cardsForSelectedMode = useMemo(() => {
-    if (studyMode === 'all') {
-      return selectedDeckCards
+    if (studyMode === "all") {
+      return selectedDeckCards;
     }
 
-    if (studyMode === 'due') {
-      return selectedDeckCards.filter((card) => isCardDue(card.dueDate))
+    if (studyMode === "due") {
+      return selectedDeckCards.filter((card) => isCardDue(card.dueDate));
     }
 
     return selectedDeckCards.filter(
       (card) => card.lastReview === null || isCardDue(card.dueDate),
-    )
-  }, [selectedDeckCards, studyMode])
+    );
+  }, [selectedDeckCards, studyMode]);
 
   const sessionCards = useMemo(() => {
     return sessionCardIds
       .map((cardId) => cards.find((card) => card.id === cardId))
-      .filter((card) => card !== undefined)
-  }, [cards, sessionCardIds])
+      .filter((card) => card !== undefined);
+  }, [cards, sessionCardIds]);
 
-  const currentCard = sessionCards[currentIndex]
+  const currentCard = sessionCards[currentIndex];
 
-  const isSessionActive = sessionCardIds.length > 0 && !sessionEndedAt
-  const isSessionComplete = sessionCardIds.length > 0 && !!sessionEndedAt
+  const isSessionActive = sessionCardIds.length > 0 && !sessionEndedAt;
+  const isSessionComplete = sessionCardIds.length > 0 && !!sessionEndedAt;
 
   const progressText = `${Math.min(
     currentIndex + 1,
     sessionCards.length,
-  )} / ${sessionCards.length}`
+  )} / ${sessionCards.length}`;
 
-  const allCardsCount = selectedDeckCards.length
+  const allCardsCount = selectedDeckCards.length;
 
   const dueCardsCount = selectedDeckCards.filter((card) =>
     isCardDue(card.dueDate),
-  ).length
+  ).length;
 
   const newCardsCount = selectedDeckCards.filter(
     (card) => card.lastReview === null,
-  ).length
+  ).length;
 
   function startSession() {
     if (!selectedDeckId) {
-      showToast('Choose a deck first', 'error')
-      return
+      showToast("Choose a deck first", "error");
+      return;
     }
 
     if (cardsForSelectedMode.length === 0) {
-      showToast('No cards available for this study mode', 'error')
-      return
+      showToast("No cards available for this study mode", "error");
+      return;
     }
 
-    setSessionCardIds(cardsForSelectedMode.map((card) => card.id))
-    setCurrentIndex(0)
-    setIsAnswerVisible(false)
-    setRatings([])
-    setSessionStartedAt(new Date())
-    setSessionEndedAt(null)
+    setSessionCardIds(cardsForSelectedMode.map((card) => card.id));
+    setCurrentIndex(0);
+    setIsAnswerVisible(false);
+    setRatings([]);
+    setSessionStartedAt(new Date());
+    setSessionEndedAt(null);
 
-    showToast('Study session started', 'success')
+    showToast("Study session started", "success");
   }
 
   function resetSession() {
-    setSessionCardIds([])
-    setCurrentIndex(0)
-    setIsAnswerVisible(false)
-    setRatings([])
-    setSessionStartedAt(null)
-    setSessionEndedAt(null)
+    setSessionCardIds([]);
+    setCurrentIndex(0);
+    setIsAnswerVisible(false);
+    setRatings([]);
+    setSessionStartedAt(null);
+    setSessionEndedAt(null);
 
-    showToast('Study session exited', 'info')
+    showToast("Study session exited", "info");
   }
 
   function handleRating(rating: StudyRating) {
-    if (!currentCard) return
+    if (!currentCard) return;
 
-    reviewCard(currentCard.id, rating)
-    showToast('Review saved', 'success')
+    reviewCard(currentCard.id, rating);
+    showToast("Review saved", "success");
 
-    setRatings((currentRatings) => [...currentRatings, rating])
-    setIsAnswerVisible(false)
+    setRatings((currentRatings) => [...currentRatings, rating]);
+    setIsAnswerVisible(false);
 
-    const nextIndex = currentIndex + 1
+    const nextIndex = currentIndex + 1;
 
     if (nextIndex >= sessionCards.length) {
-      setSessionEndedAt(new Date())
-      showToast('Session complete', 'success')
-      return
+      setSessionEndedAt(new Date());
+      showToast("Session complete", "success");
+      return;
     }
 
-    setCurrentIndex(nextIndex)
+    setCurrentIndex(nextIndex);
   }
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
-      const target = event.target as HTMLElement
+      const target = event.target as HTMLElement;
 
       const isTyping =
-        target.tagName === 'INPUT' ||
-        target.tagName === 'TEXTAREA' ||
-        target.tagName === 'SELECT'
+        target.tagName === "INPUT" ||
+        target.tagName === "TEXTAREA" ||
+        target.tagName === "SELECT";
 
-      if (isTyping) return
-      if (!isSessionActive || !currentCard) return
+      if (isTyping) return;
+      if (!isSessionActive || !currentCard) return;
 
-      if (event.code === 'Space') {
-        event.preventDefault()
+      if (event.code === "Space") {
+        event.preventDefault();
 
         if (!isAnswerVisible) {
-          setIsAnswerVisible(true)
+          setIsAnswerVisible(true);
         }
 
-        return
+        return;
       }
 
-      if (event.key === 'Escape') {
-        resetSession()
-        return
+      if (event.key === "Escape") {
+        resetSession();
+        return;
       }
 
-      if (!isAnswerVisible) return
+      if (!isAnswerVisible) return;
 
-      if (event.key === '1') {
-        handleRating('again')
+      if (event.key === "1") {
+        handleRating("again");
       }
 
-      if (event.key === '2') {
-        handleRating('hard')
+      if (event.key === "2") {
+        handleRating("hard");
       }
 
-      if (event.key === '3') {
-        handleRating('good')
+      if (event.key === "3") {
+        handleRating("good");
       }
 
-      if (event.key === '4') {
-        handleRating('easy')
+      if (event.key === "4") {
+        handleRating("easy");
       }
     }
 
-    window.addEventListener('keydown', handleKeyDown)
+    window.addEventListener("keydown", handleKeyDown);
 
     return () => {
-      window.removeEventListener('keydown', handleKeyDown)
-    }
-  }, [isSessionActive, currentCard, isAnswerVisible, currentIndex, sessionCards])
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [
+    isSessionActive,
+    currentCard,
+    isAnswerVisible,
+    currentIndex,
+    sessionCards,
+  ]);
 
   function getSessionTimeText() {
-    if (!sessionStartedAt || !sessionEndedAt) return '0 seconds'
+    if (!sessionStartedAt || !sessionEndedAt) return "0 seconds";
 
     const seconds = Math.max(
       1,
       Math.round(
         (sessionEndedAt.getTime() - sessionStartedAt.getTime()) / 1000,
       ),
-    )
+    );
 
     if (seconds < 60) {
-      return `${seconds} seconds`
+      return `${seconds} seconds`;
     }
 
-    const minutes = Math.floor(seconds / 60)
-    const remainingSeconds = seconds % 60
+    const minutes = Math.floor(seconds / 60);
+    const remainingSeconds = seconds % 60;
 
-    return `${minutes} min ${remainingSeconds} sec`
+    return `${minutes} min ${remainingSeconds} sec`;
   }
 
   const goodOrEasyCount = ratings.filter(
-    (rating) => rating === 'good' || rating === 'easy',
-  ).length
+    (rating) => rating === "good" || rating === "easy",
+  ).length;
 
   const correctishPercent =
     ratings.length === 0
       ? 0
-      : Math.round((goodOrEasyCount / ratings.length) * 100)
+      : Math.round((goodOrEasyCount / ratings.length) * 100);
 
   return (
     <section>
@@ -242,18 +248,18 @@ function StudyPage() {
                   const deckCards = cards.filter(
                     (card) =>
                       card.deckId === deck.id && card.owner === username,
-                  )
+                  );
 
                   const deckDueCards = deckCards.filter((card) =>
                     isCardDue(card.dueDate),
-                  )
+                  );
 
                   return (
                     <option key={deck.id} value={deck.id}>
-                      {deck.title} ({deckCards.length} cards,{' '}
+                      {deck.title} ({deckCards.length} cards,{" "}
                       {deckDueCards.length} due)
                     </option>
-                  )
+                  );
                 })}
               </select>
             </div>
@@ -320,7 +326,7 @@ function StudyPage() {
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="text-2xl font-semibold">
-                {selectedDeck?.title ?? 'Study session'}
+                {selectedDeck?.title ?? "Study session"}
               </h2>
 
               <p className="mt-1 text-sm text-slate-500">
@@ -328,8 +334,8 @@ function StudyPage() {
               </p>
 
               <p className="mt-1 text-xs text-slate-400">
-                Shortcuts: Space = show answer, 1 = Again, 2 = Hard, 3 =
-                Good, 4 = Easy, Esc = exit
+                Shortcuts: Space = show answer, 1 = Again, 2 = Hard, 3 = Good, 4
+                = Easy, Esc = exit
               </p>
             </div>
 
@@ -352,7 +358,7 @@ function StudyPage() {
 
           <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-8 text-center">
             <p className="text-sm font-semibold uppercase tracking-wide text-slate-400">
-              {isAnswerVisible ? 'Back' : 'Front'}
+              {isAnswerVisible ? "Back" : "Front"}
             </p>
 
             <p className="mt-4 whitespace-pre-wrap text-2xl font-bold text-slate-900">
@@ -391,7 +397,7 @@ function StudyPage() {
           ) : (
             <div className="mt-6 grid gap-3 sm:grid-cols-4">
               <button
-                onClick={() => handleRating('again')}
+                onClick={() => handleRating("again")}
                 className="rounded-lg border border-red-200 px-4 py-3 font-medium text-red-600 hover:bg-red-50"
               >
                 Again
@@ -401,7 +407,7 @@ function StudyPage() {
               </button>
 
               <button
-                onClick={() => handleRating('hard')}
+                onClick={() => handleRating("hard")}
                 className="rounded-lg border border-orange-200 px-4 py-3 font-medium text-orange-600 hover:bg-orange-50"
               >
                 Hard
@@ -411,7 +417,7 @@ function StudyPage() {
               </button>
 
               <button
-                onClick={() => handleRating('good')}
+                onClick={() => handleRating("good")}
                 className="rounded-lg border border-slate-300 px-4 py-3 font-medium text-slate-700 hover:bg-slate-100"
               >
                 Good
@@ -421,7 +427,7 @@ function StudyPage() {
               </button>
 
               <button
-                onClick={() => handleRating('easy')}
+                onClick={() => handleRating("easy")}
                 className="rounded-lg border border-green-200 px-4 py-3 font-medium text-green-600 hover:bg-green-50"
               >
                 Easy
@@ -473,7 +479,7 @@ function StudyPage() {
         </div>
       )}
     </section>
-  )
+  );
 }
 
-export default StudyPage
+export default StudyPage;

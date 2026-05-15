@@ -1,18 +1,18 @@
-import { useMemo } from 'react'
+import { useMemo } from "react";
 
-import { useStudyStore } from '../store/useStudyStore'
+import { useStudyStore } from "../store/useStudyStore";
 
 function getDateKey(date: Date) {
-  return date.toISOString().slice(0, 10)
+  return date.toISOString().slice(0, 10);
 }
 
 function getDisplayDate(dateKey: string) {
-  const date = new Date(`${dateKey}T00:00:00`)
+  const date = new Date(`${dateKey}T00:00:00`);
 
   return date.toLocaleDateString(undefined, {
-    month: 'short',
-    day: 'numeric',
-  })
+    month: "short",
+    day: "numeric",
+  });
 }
 
 function isSameDay(dateA: Date, dateB: Date) {
@@ -20,179 +20,181 @@ function isSameDay(dateA: Date, dateB: Date) {
     dateA.getFullYear() === dateB.getFullYear() &&
     dateA.getMonth() === dateB.getMonth() &&
     dateA.getDate() === dateB.getDate()
-  )
+  );
 }
 
 function isTomorrow(date: Date) {
-  const tomorrow = new Date()
-  tomorrow.setDate(tomorrow.getDate() + 1)
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
 
-  return isSameDay(date, tomorrow)
+  return isSameDay(date, tomorrow);
 }
 
 function isTodayOrEarlier(date: Date) {
-  const now = new Date()
+  const now = new Date();
 
-  return date.getTime() <= now.getTime()
+  return date.getTime() <= now.getTime();
 }
 
 function getLast30DaysChartData(reviewDates: string[]) {
-  const today = new Date()
+  const today = new Date();
 
   return Array.from({ length: 30 }, (_, index) => {
-    const date = new Date(today)
-    date.setDate(today.getDate() - (29 - index))
+    const date = new Date(today);
+    date.setDate(today.getDate() - (29 - index));
 
-    const dateKey = getDateKey(date)
+    const dateKey = getDateKey(date);
 
     const count = reviewDates.filter((reviewDate) => {
-      return getDateKey(new Date(reviewDate)) === dateKey
-    }).length
+      return getDateKey(new Date(reviewDate)) === dateKey;
+    }).length;
 
     return {
       date: getDisplayDate(dateKey),
       cards: count,
-    }
-  })
+    };
+  });
 }
 
 function getStudyStreak(reviewDates: string[]) {
   const studiedDays = new Set(
     reviewDates.map((reviewDate) => getDateKey(new Date(reviewDate))),
-  )
+  );
 
-  let streak = 0
-  const cursor = new Date()
+  let streak = 0;
+  const cursor = new Date();
 
   while (studiedDays.has(getDateKey(cursor))) {
-    streak += 1
-    cursor.setDate(cursor.getDate() - 1)
+    streak += 1;
+    cursor.setDate(cursor.getDate() - 1);
   }
 
-  return streak
+  return streak;
 }
 
 function StatsPage() {
-  const username = useStudyStore((state) => state.username)
-  const decks = useStudyStore((state) => state.decks)
-  const cards = useStudyStore((state) => state.cards)
-  const reviews = useStudyStore((state) => state.reviews)
+  const username = useStudyStore((state) => state.username);
+  const decks = useStudyStore((state) => state.decks);
+  const cards = useStudyStore((state) => state.cards);
+  const reviews = useStudyStore((state) => state.reviews);
 
   const userDecks = useMemo(() => {
-    return decks.filter((deck) => deck.owner === username)
-  }, [decks, username])
+    return decks.filter((deck) => deck.owner === username);
+  }, [decks, username]);
 
   const userCards = useMemo(() => {
-    return cards.filter((card) => card.owner === username)
-  }, [cards, username])
+    return cards.filter((card) => card.owner === username);
+  }, [cards, username]);
 
   const userReviews = useMemo(() => {
-    return reviews.filter((review) => review.owner === username)
-  }, [reviews, username])
+    return reviews.filter((review) => review.owner === username);
+  }, [reviews, username]);
 
-  const totalDecks = userDecks.length
-  const totalCards = userCards.length
+  const totalDecks = userDecks.length;
+  const totalCards = userCards.length;
 
   const dueTodayCards = userCards.filter((card) =>
     isTodayOrEarlier(new Date(card.dueDate)),
-  )
+  );
 
   const dueTomorrowCards = userCards.filter((card) =>
     isTomorrow(new Date(card.dueDate)),
-  )
+  );
 
-  const newCards = userCards.filter((card) => card.lastReview === null)
+  const newCards = userCards.filter((card) => card.lastReview === null);
 
-  const reviewedCards = userCards.filter((card) => card.lastReview !== null)
+  const reviewedCards = userCards.filter((card) => card.lastReview !== null);
 
-  const matureCards = userCards.filter((card) => card.interval >= 21)
+  const matureCards = userCards.filter((card) => card.interval >= 21);
 
   const youngCards = userCards.filter(
     (card) => card.lastReview !== null && card.interval < 21,
-  )
+  );
 
-  const easyCards = userCards.filter((card) => card.difficulty === 'easy')
-  const mediumCards = userCards.filter((card) => card.difficulty === 'medium')
-  const hardCards = userCards.filter((card) => card.difficulty === 'hard')
+  const easyCards = userCards.filter((card) => card.difficulty === "easy");
+  const mediumCards = userCards.filter((card) => card.difficulty === "medium");
+  const hardCards = userCards.filter((card) => card.difficulty === "hard");
 
-  const againReviews = userReviews.filter((review) => review.rating === 'again')
-  const hardReviews = userReviews.filter((review) => review.rating === 'hard')
-  const goodReviews = userReviews.filter((review) => review.rating === 'good')
-  const easyReviews = userReviews.filter((review) => review.rating === 'easy')
+  const againReviews = userReviews.filter(
+    (review) => review.rating === "again",
+  );
+  const hardReviews = userReviews.filter((review) => review.rating === "hard");
+  const goodReviews = userReviews.filter((review) => review.rating === "good");
+  const easyReviews = userReviews.filter((review) => review.rating === "easy");
 
   const goodOrEasyReviews = userReviews.filter(
-    (review) => review.rating === 'good' || review.rating === 'easy',
-  )
+    (review) => review.rating === "good" || review.rating === "easy",
+  );
 
   const retentionRate =
     userReviews.length === 0
       ? 0
-      : Math.round((goodOrEasyReviews.length / userReviews.length) * 100)
+      : Math.round((goodOrEasyReviews.length / userReviews.length) * 100);
 
-  const reviewDates = userReviews.map((review) => review.reviewedAt)
+  const reviewDates = userReviews.map((review) => review.reviewedAt);
 
-  const studyStreak = getStudyStreak(reviewDates)
+  const studyStreak = getStudyStreak(reviewDates);
 
-  const chartData = getLast30DaysChartData(reviewDates)
+  const chartData = getLast30DaysChartData(reviewDates);
 
-  const maxCardsInChart = Math.max(...chartData.map((day) => day.cards), 1)
+  const maxCardsInChart = Math.max(...chartData.map((day) => day.cards), 1);
 
   const tagCounts = useMemo(() => {
-    const counts: Record<string, number> = {}
+    const counts: Record<string, number> = {};
 
     userCards.forEach((card) => {
       card.tags.forEach((tag) => {
-        counts[tag] = (counts[tag] ?? 0) + 1
-      })
-    })
+        counts[tag] = (counts[tag] ?? 0) + 1;
+      });
+    });
 
     return Object.entries(counts)
       .map(([tag, count]) => ({ tag, count }))
-      .sort((a, b) => b.count - a.count)
-  }, [userCards])
+      .sort((a, b) => b.count - a.count);
+  }, [userCards]);
 
   const lastStudiedDecks = userDecks
     .filter((deck) => deck.lastStudiedAt !== null)
     .sort((a, b) => {
-      const aTime = new Date(a.lastStudiedAt ?? '').getTime()
-      const bTime = new Date(b.lastStudiedAt ?? '').getTime()
+      const aTime = new Date(a.lastStudiedAt ?? "").getTime();
+      const bTime = new Date(b.lastStudiedAt ?? "").getTime();
 
-      return bTime - aTime
-    })
+      return bTime - aTime;
+    });
 
-  const lastStudiedDate = lastStudiedDecks[0]?.lastStudiedAt ?? null
+  const lastStudiedDate = lastStudiedDecks[0]?.lastStudiedAt ?? null;
 
   const perDeckStats = userDecks.map((deck) => {
-    const deckCards = userCards.filter((card) => card.deckId === deck.id)
+    const deckCards = userCards.filter((card) => card.deckId === deck.id);
 
     const deckReviews = userReviews.filter(
       (review) => review.deckId === deck.id,
-    )
+    );
 
     const deckGoodOrEasyReviews = deckReviews.filter(
-      (review) => review.rating === 'good' || review.rating === 'easy',
-    )
+      (review) => review.rating === "good" || review.rating === "easy",
+    );
 
     const deckRetentionRate =
       deckReviews.length === 0
         ? 0
-        : Math.round((deckGoodOrEasyReviews.length / deckReviews.length) * 100)
+        : Math.round((deckGoodOrEasyReviews.length / deckReviews.length) * 100);
 
     const deckDueCards = deckCards.filter((card) =>
       isTodayOrEarlier(new Date(card.dueDate)),
-    )
+    );
 
-    const deckNewCards = deckCards.filter((card) => card.lastReview === null)
+    const deckNewCards = deckCards.filter((card) => card.lastReview === null);
 
     const deckReviewedCards = deckCards.filter(
       (card) => card.lastReview !== null,
-    )
+    );
 
     const deckYoungCards = deckCards.filter(
       (card) => card.lastReview !== null && card.interval < 21,
-    )
+    );
 
-    const deckMatureCards = deckCards.filter((card) => card.interval >= 21)
+    const deckMatureCards = deckCards.filter((card) => card.interval >= 21);
 
     return {
       deck,
@@ -204,8 +206,8 @@ function StatsPage() {
       matureCards: deckMatureCards.length,
       reviews: deckReviews.length,
       retentionRate: deckRetentionRate,
-    }
-  })
+    };
+  });
 
   return (
     <section>
@@ -233,9 +235,7 @@ function StatsPage() {
 
         <div className="rounded-xl bg-white p-5 shadow">
           <p className="text-sm text-slate-500">Due tomorrow</p>
-          <p className="mt-2 text-3xl font-bold">
-            {dueTomorrowCards.length}
-          </p>
+          <p className="mt-2 text-3xl font-bold">{dueTomorrowCards.length}</p>
         </div>
       </div>
 
@@ -248,7 +248,7 @@ function StatsPage() {
         <div className="rounded-xl bg-white p-5 shadow">
           <p className="text-sm text-slate-500">Study streak</p>
           <p className="mt-2 text-3xl font-bold">
-            {studyStreak} day{studyStreak === 1 ? '' : 's'}
+            {studyStreak} day{studyStreak === 1 ? "" : "s"}
           </p>
         </div>
 
@@ -262,7 +262,7 @@ function StatsPage() {
           <p className="mt-2 text-lg font-bold">
             {lastStudiedDate
               ? new Date(lastStudiedDate).toLocaleDateString()
-              : 'Never'}
+              : "Never"}
           </p>
         </div>
       </div>
@@ -276,7 +276,7 @@ function StatsPage() {
             const heightPercent =
               item.cards === 0
                 ? 0
-                : Math.max((item.cards / maxCardsInChart) * 100, 8)
+                : Math.max((item.cards / maxCardsInChart) * 100, 8);
 
             return (
               <div
@@ -294,18 +294,16 @@ function StatsPage() {
                   />
                 </div>
 
-                <div className="text-[10px] text-slate-400">
-                  {item.date}
-                </div>
+                <div className="text-[10px] text-slate-400">{item.date}</div>
               </div>
-            )
+            );
           })}
         </div>
 
         {userReviews.length === 0 && (
           <p className="mt-4 text-sm text-slate-500">
-            Study some cards first. The chart will start showing bars after
-            you review cards.
+            Study some cards first. The chart will start showing bars after you
+            review cards.
           </p>
         )}
       </div>
@@ -425,9 +423,7 @@ function StatsPage() {
               >
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                   <div>
-                    <h3 className="text-xl font-semibold">
-                      {item.deck.title}
-                    </h3>
+                    <h3 className="text-xl font-semibold">{item.deck.title}</h3>
 
                     {item.deck.description && (
                       <p className="mt-1 text-sm text-slate-600">
@@ -443,19 +439,17 @@ function StatsPage() {
                   </div>
 
                   <div className="text-sm text-slate-500">
-                    Last studied:{' '}
+                    Last studied:{" "}
                     {item.deck.lastStudiedAt
                       ? new Date(item.deck.lastStudiedAt).toLocaleDateString()
-                      : 'Never'}
+                      : "Never"}
                   </div>
                 </div>
 
                 <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                   <div className="rounded-lg bg-slate-50 p-4">
                     <p className="text-sm text-slate-500">Total cards</p>
-                    <p className="mt-1 text-2xl font-bold">
-                      {item.totalCards}
-                    </p>
+                    <p className="mt-1 text-2xl font-bold">{item.totalCards}</p>
                   </div>
 
                   <div className="rounded-lg bg-slate-50 p-4">
@@ -479,9 +473,7 @@ function StatsPage() {
                 <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                   <div className="rounded-lg bg-slate-50 p-4">
                     <p className="text-sm text-slate-500">Young cards</p>
-                    <p className="mt-1 text-2xl font-bold">
-                      {item.youngCards}
-                    </p>
+                    <p className="mt-1 text-2xl font-bold">{item.youngCards}</p>
                   </div>
 
                   <div className="rounded-lg bg-slate-50 p-4">
@@ -520,7 +512,7 @@ function StatsPage() {
         </div>
       )}
     </section>
-  )
+  );
 }
 
-export default StatsPage
+export default StatsPage;

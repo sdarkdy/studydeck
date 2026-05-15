@@ -1,170 +1,167 @@
-import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 
-import { useStudyStore } from '../store/useStudyStore'
-import { useToastStore } from '../store/useToastStore'
+import { useStudyStore } from "../store/useStudyStore";
+import { useToastStore } from "../store/useToastStore";
 
-type SortOption = 'newest' | 'oldest' | 'name' | 'lastStudied'
+type SortOption = "newest" | "oldest" | "name" | "lastStudied";
 
 function DecksPage() {
-  const username = useStudyStore((state) => state.username)
-  const decks = useStudyStore((state) => state.decks)
-  const cards = useStudyStore((state) => state.cards)
-  const addDeck = useStudyStore((state) => state.addDeck)
-  const updateDeck = useStudyStore((state) => state.updateDeck)
-  const deleteDeck = useStudyStore((state) => state.deleteDeck)
+  const username = useStudyStore((state) => state.username);
+  const decks = useStudyStore((state) => state.decks);
+  const cards = useStudyStore((state) => state.cards);
+  const addDeck = useStudyStore((state) => state.addDeck);
+  const updateDeck = useStudyStore((state) => state.updateDeck);
+  const deleteDeck = useStudyStore((state) => state.deleteDeck);
 
-  const showToast = useToastStore((state) => state.showToast)
+  const showToast = useToastStore((state) => state.showToast);
 
-  const [title, setTitle] = useState('')
-  const [description, setDescription] = useState('')
-  const [category, setCategory] = useState('')
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [category, setCategory] = useState("");
 
-  const [searchTerm, setSearchTerm] = useState('')
-  const [sortBy, setSortBy] = useState<SortOption>('newest')
+  const [searchTerm, setSearchTerm] = useState("");
+  const [sortBy, setSortBy] = useState<SortOption>("newest");
 
-  const [editingDeckId, setEditingDeckId] = useState<string | null>(null)
-  const [editTitle, setEditTitle] = useState('')
-  const [editDescription, setEditDescription] = useState('')
-  const [editCategory, setEditCategory] = useState('')
+  const [editingDeckId, setEditingDeckId] = useState<string | null>(null);
+  const [editTitle, setEditTitle] = useState("");
+  const [editDescription, setEditDescription] = useState("");
+  const [editCategory, setEditCategory] = useState("");
 
   const userDecks = useMemo(() => {
-    return decks.filter((deck) => deck.owner === username)
-  }, [decks, username])
+    return decks.filter((deck) => deck.owner === username);
+  }, [decks, username]);
 
   const visibleDecks = useMemo(() => {
-    const search = searchTerm.toLowerCase().trim()
+    const search = searchTerm.toLowerCase().trim();
 
     const filteredDecks = userDecks.filter((deck) => {
-      const titleMatch = deck.title.toLowerCase().includes(search)
-      const categoryMatch = deck.category?.toLowerCase().includes(search) ?? false
+      const titleMatch = deck.title.toLowerCase().includes(search);
+      const categoryMatch =
+        deck.category?.toLowerCase().includes(search) ?? false;
       const descriptionMatch =
-        deck.description?.toLowerCase().includes(search) ?? false
+        deck.description?.toLowerCase().includes(search) ?? false;
 
-      return titleMatch || categoryMatch || descriptionMatch
-    })
+      return titleMatch || categoryMatch || descriptionMatch;
+    });
 
     return [...filteredDecks].sort((a, b) => {
-      if (sortBy === 'name') {
-        return a.title.localeCompare(b.title)
+      if (sortBy === "name") {
+        return a.title.localeCompare(b.title);
       }
 
-      if (sortBy === 'oldest') {
+      if (sortBy === "oldest") {
         return (
           new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
-        )
+        );
       }
 
-      if (sortBy === 'lastStudied') {
-        const aTime = a.lastStudiedAt
-          ? new Date(a.lastStudiedAt).getTime()
-          : 0
+      if (sortBy === "lastStudied") {
+        const aTime = a.lastStudiedAt ? new Date(a.lastStudiedAt).getTime() : 0;
 
-        const bTime = b.lastStudiedAt
-          ? new Date(b.lastStudiedAt).getTime()
-          : 0
+        const bTime = b.lastStudiedAt ? new Date(b.lastStudiedAt).getTime() : 0;
 
-        return bTime - aTime
+        return bTime - aTime;
       }
 
-      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-    })
-  }, [searchTerm, sortBy, userDecks])
+      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+    });
+  }, [searchTerm, sortBy, userDecks]);
 
   function getDeckCardCount(deckId: string) {
     return cards.filter(
       (card) => card.deckId === deckId && card.owner === username,
-    ).length
+    ).length;
   }
 
   function getDeckDueCardCount(deckId: string) {
     return cards.filter((card) => {
-      const belongsToDeck = card.deckId === deckId
-      const belongsToUser = card.owner === username
-      const isDue = new Date(card.dueDate).getTime() <= Date.now()
+      const belongsToDeck = card.deckId === deckId;
+      const belongsToUser = card.owner === username;
+      const isDue = new Date(card.dueDate).getTime() <= Date.now();
 
-      return belongsToDeck && belongsToUser && isDue
-    }).length
+      return belongsToDeck && belongsToUser && isDue;
+    }).length;
   }
 
   function getDeckMastery(deckId: string) {
     const deckCards = cards.filter(
       (card) => card.deckId === deckId && card.owner === username,
-    )
+    );
 
-    if (deckCards.length === 0) return 0
+    if (deckCards.length === 0) return 0;
 
-    const reviewedCards = deckCards.filter((card) => card.lastReview !== null)
+    const reviewedCards = deckCards.filter((card) => card.lastReview !== null);
 
-    return Math.round((reviewedCards.length / deckCards.length) * 100)
+    return Math.round((reviewedCards.length / deckCards.length) * 100);
   }
 
   function handleAddDeck() {
-    if (title.trim() === '') {
-      showToast('Deck title is required', 'error')
-      return
+    if (title.trim() === "") {
+      showToast("Deck title is required", "error");
+      return;
     }
 
     addDeck({
       title: title.trim(),
       description: description.trim() || undefined,
       category: category.trim() || undefined,
-    })
+    });
 
-    showToast('Deck created', 'success')
+    showToast("Deck created", "success");
 
-    setTitle('')
-    setDescription('')
-    setCategory('')
+    setTitle("");
+    setDescription("");
+    setCategory("");
   }
 
   function startEditing(deckId: string) {
-    const deck = userDecks.find((item) => item.id === deckId)
+    const deck = userDecks.find((item) => item.id === deckId);
 
-    if (!deck) return
+    if (!deck) return;
 
-    setEditingDeckId(deck.id)
-    setEditTitle(deck.title)
-    setEditDescription(deck.description ?? '')
-    setEditCategory(deck.category ?? '')
+    setEditingDeckId(deck.id);
+    setEditTitle(deck.title);
+    setEditDescription(deck.description ?? "");
+    setEditCategory(deck.category ?? "");
   }
 
   function cancelEditing() {
-    setEditingDeckId(null)
-    setEditTitle('')
-    setEditDescription('')
-    setEditCategory('')
+    setEditingDeckId(null);
+    setEditTitle("");
+    setEditDescription("");
+    setEditCategory("");
   }
 
   function saveEditing() {
-    if (!editingDeckId) return
+    if (!editingDeckId) return;
 
-    if (editTitle.trim() === '') {
-      showToast('Deck title is required', 'error')
-      return
+    if (editTitle.trim() === "") {
+      showToast("Deck title is required", "error");
+      return;
     }
 
     updateDeck(editingDeckId, {
       title: editTitle.trim(),
       description: editDescription.trim() || undefined,
       category: editCategory.trim() || undefined,
-    })
+    });
 
-    showToast('Deck updated', 'success')
+    showToast("Deck updated", "success");
 
-    cancelEditing()
+    cancelEditing();
   }
 
   function handleDeleteDeck(deckId: string) {
     const confirmed = window.confirm(
-      'Are you sure you want to delete this deck? All cards inside it will also be deleted.',
-    )
+      "Are you sure you want to delete this deck? All cards inside it will also be deleted.",
+    );
 
-    if (!confirmed) return
+    if (!confirmed) return;
 
-    deleteDeck(deckId)
+    deleteDeck(deckId);
 
-    showToast('Deck deleted', 'success')
+    showToast("Deck deleted", "success");
   }
 
   return (
@@ -178,7 +175,7 @@ function DecksPage() {
         </div>
 
         <p className="rounded-full bg-white px-4 py-2 text-sm font-medium text-slate-600 shadow">
-          {userDecks.length} deck{userDecks.length === 1 ? '' : 's'}
+          {userDecks.length} deck{userDecks.length === 1 ? "" : "s"}
         </p>
       </div>
 
@@ -263,10 +260,10 @@ function DecksPage() {
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {visibleDecks.map((deck) => {
-          const isEditing = editingDeckId === deck.id
-          const cardCount = getDeckCardCount(deck.id)
-          const dueCardCount = getDeckDueCardCount(deck.id)
-          const mastery = getDeckMastery(deck.id)
+          const isEditing = editingDeckId === deck.id;
+          const cardCount = getDeckCardCount(deck.id);
+          const dueCardCount = getDeckDueCardCount(deck.id);
+          const mastery = getDeckMastery(deck.id);
 
           return (
             <article key={deck.id} className="rounded-xl bg-white p-5 shadow">
@@ -341,10 +338,10 @@ function DecksPage() {
                     <p>Cards: {cardCount}</p>
                     <p>Due cards: {dueCardCount}</p>
                     <p>
-                      Last studied:{' '}
+                      Last studied:{" "}
                       {deck.lastStudiedAt
                         ? new Date(deck.lastStudiedAt).toLocaleDateString()
-                        : 'Never'}
+                        : "Never"}
                     </p>
                     <p>Estimated mastery: {mastery}%</p>
                   </div>
@@ -378,7 +375,7 @@ function DecksPage() {
                 </>
               )}
             </article>
-          )
+          );
         })}
       </div>
 
@@ -388,7 +385,7 @@ function DecksPage() {
         </p>
       )}
     </section>
-  )
+  );
 }
 
-export default DecksPage
+export default DecksPage;

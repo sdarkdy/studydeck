@@ -6,7 +6,7 @@ function HomePage() {
         Create decks, add flashcards, and study smarter.
       </p>
     </section>
-  )
+  );
 }
 
-export default HomePage
+export default HomePage;

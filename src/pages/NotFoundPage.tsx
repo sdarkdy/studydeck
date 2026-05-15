@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link } from "react-router-dom";
 
 function NotFoundPage() {
   return (
@@ -15,7 +15,7 @@ function NotFoundPage() {
         Go home
       </Link>
     </section>
-  )
+  );
 }
 
-export default NotFoundPage
+export default NotFoundPage;

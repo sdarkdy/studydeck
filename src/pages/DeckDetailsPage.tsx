@@ -1,67 +1,67 @@
-import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { useState } from "react";
+import { Link, useParams } from "react-router-dom";
 
-import { useStudyStore } from '../store/useStudyStore'
-import { useToastStore } from '../store/useToastStore'
-import type { CardDifficulty } from '../types/study'
+import { useStudyStore } from "../store/useStudyStore";
+import { useToastStore } from "../store/useToastStore";
+import type { CardDifficulty } from "../types/study";
 
 function DeckDetailsPage() {
-  const { deckId } = useParams()
+  const { deckId } = useParams();
 
-  const username = useStudyStore((state) => state.username)
-  const decks = useStudyStore((state) => state.decks)
-  const cards = useStudyStore((state) => state.cards)
-  const addCard = useStudyStore((state) => state.addCard)
-  const updateCard = useStudyStore((state) => state.updateCard)
-  const deleteCard = useStudyStore((state) => state.deleteCard)
-  const deleteCards = useStudyStore((state) => state.deleteCards)
+  const username = useStudyStore((state) => state.username);
+  const decks = useStudyStore((state) => state.decks);
+  const cards = useStudyStore((state) => state.cards);
+  const addCard = useStudyStore((state) => state.addCard);
+  const updateCard = useStudyStore((state) => state.updateCard);
+  const deleteCard = useStudyStore((state) => state.deleteCard);
+  const deleteCards = useStudyStore((state) => state.deleteCards);
 
-  const showToast = useToastStore((state) => state.showToast)
+  const showToast = useToastStore((state) => state.showToast);
 
-  const [front, setFront] = useState('')
-  const [back, setBack] = useState('')
-  const [tags, setTags] = useState('')
-  const [difficulty, setDifficulty] = useState<CardDifficulty>('medium')
+  const [front, setFront] = useState("");
+  const [back, setBack] = useState("");
+  const [tags, setTags] = useState("");
+  const [difficulty, setDifficulty] = useState<CardDifficulty>("medium");
 
-  const [editingCardId, setEditingCardId] = useState<string | null>(null)
-  const [editFront, setEditFront] = useState('')
-  const [editBack, setEditBack] = useState('')
-  const [editTags, setEditTags] = useState('')
+  const [editingCardId, setEditingCardId] = useState<string | null>(null);
+  const [editFront, setEditFront] = useState("");
+  const [editBack, setEditBack] = useState("");
+  const [editTags, setEditTags] = useState("");
   const [editDifficulty, setEditDifficulty] =
-    useState<CardDifficulty>('medium')
+    useState<CardDifficulty>("medium");
 
-  const [selectedCardIds, setSelectedCardIds] = useState<string[]>([])
-  const [flippedCardIds, setFlippedCardIds] = useState<string[]>([])
+  const [selectedCardIds, setSelectedCardIds] = useState<string[]>([]);
+  const [flippedCardIds, setFlippedCardIds] = useState<string[]>([]);
 
   const deck = decks.find(
     (item) => item.id === deckId && item.owner === username,
-  )
+  );
 
   const deckCards = cards.filter(
     (card) => card.deckId === deckId && card.owner === username,
-  )
+  );
 
   const allCardsSelected =
-    deckCards.length > 0 && selectedCardIds.length === deckCards.length
+    deckCards.length > 0 && selectedCardIds.length === deckCards.length;
 
   function parseTags(value: string) {
     return value
-      .split(',')
+      .split(",")
       .map((tag) => tag.trim())
-      .filter((tag) => tag !== '')
+      .filter((tag) => tag !== "");
   }
 
   function handleAddCard() {
-    if (!deckId) return
+    if (!deckId) return;
 
-    if (front.trim() === '') {
-      showToast('Front is required', 'error')
-      return
+    if (front.trim() === "") {
+      showToast("Front is required", "error");
+      return;
     }
 
-    if (back.trim() === '') {
-      showToast('Back is required', 'error')
-      return
+    if (back.trim() === "") {
+      showToast("Back is required", "error");
+      return;
     }
 
     addCard({
@@ -70,47 +70,47 @@ function DeckDetailsPage() {
       back: back.trim(),
       tags: parseTags(tags),
       difficulty,
-    })
+    });
 
-    showToast('Card added', 'success')
+    showToast("Card added", "success");
 
-    setFront('')
-    setBack('')
-    setTags('')
-    setDifficulty('medium')
+    setFront("");
+    setBack("");
+    setTags("");
+    setDifficulty("medium");
   }
 
   function startEditingCard(cardId: string) {
-    const card = deckCards.find((item) => item.id === cardId)
+    const card = deckCards.find((item) => item.id === cardId);
 
-    if (!card) return
+    if (!card) return;
 
-    setEditingCardId(card.id)
-    setEditFront(card.front)
-    setEditBack(card.back)
-    setEditTags(card.tags.join(', '))
-    setEditDifficulty(card.difficulty)
+    setEditingCardId(card.id);
+    setEditFront(card.front);
+    setEditBack(card.back);
+    setEditTags(card.tags.join(", "));
+    setEditDifficulty(card.difficulty);
   }
 
   function cancelEditingCard() {
-    setEditingCardId(null)
-    setEditFront('')
-    setEditBack('')
-    setEditTags('')
-    setEditDifficulty('medium')
+    setEditingCardId(null);
+    setEditFront("");
+    setEditBack("");
+    setEditTags("");
+    setEditDifficulty("medium");
   }
 
   function saveEditingCard() {
-    if (!editingCardId) return
+    if (!editingCardId) return;
 
-    if (editFront.trim() === '') {
-      showToast('Front is required', 'error')
-      return
+    if (editFront.trim() === "") {
+      showToast("Front is required", "error");
+      return;
     }
 
-    if (editBack.trim() === '') {
-      showToast('Back is required', 'error')
-      return
+    if (editBack.trim() === "") {
+      showToast("Back is required", "error");
+      return;
     }
 
     updateCard(editingCardId, {
@@ -118,80 +118,78 @@ function DeckDetailsPage() {
       back: editBack.trim(),
       tags: parseTags(editTags),
       difficulty: editDifficulty,
-    })
+    });
 
-    showToast('Card updated', 'success')
+    showToast("Card updated", "success");
 
-    cancelEditingCard()
+    cancelEditingCard();
   }
 
   function handleDeleteCard(cardId: string) {
     const confirmed = window.confirm(
-      'Are you sure you want to delete this card?',
-    )
+      "Are you sure you want to delete this card?",
+    );
 
-    if (!confirmed) return
+    if (!confirmed) return;
 
-    deleteCard(cardId)
+    deleteCard(cardId);
 
-    showToast('Card deleted', 'success')
+    showToast("Card deleted", "success");
 
     setSelectedCardIds((currentIds) =>
       currentIds.filter((id) => id !== cardId),
-    )
+    );
 
-    setFlippedCardIds((currentIds) =>
-      currentIds.filter((id) => id !== cardId),
-    )
+    setFlippedCardIds((currentIds) => currentIds.filter((id) => id !== cardId));
   }
 
   function toggleCardSelection(cardId: string) {
     setSelectedCardIds((currentIds) => {
       if (currentIds.includes(cardId)) {
-        return currentIds.filter((id) => id !== cardId)
+        return currentIds.filter((id) => id !== cardId);
       }
 
-      return [...currentIds, cardId]
-    })
+      return [...currentIds, cardId];
+    });
   }
 
   function toggleSelectAllCards() {
     if (allCardsSelected) {
-      setSelectedCardIds([])
-      return
+      setSelectedCardIds([]);
+      return;
     }
 
-    setSelectedCardIds(deckCards.map((card) => card.id))
+    setSelectedCardIds(deckCards.map((card) => card.id));
   }
 
   function handleBulkDelete() {
     if (selectedCardIds.length === 0) {
-      showToast('No cards selected', 'error')
-      return
+      showToast("No cards selected", "error");
+      return;
     }
 
     const confirmed = window.confirm(
       `Are you sure you want to delete ${selectedCardIds.length} selected card(s)?`,
-    )
+    );
 
-    if (!confirmed) return
+    if (!confirmed) return;
 
-    deleteCards(selectedCardIds)
+    deleteCards(selectedCardIds);
 
-    showToast('Selected cards deleted', 'success')
+    showToast("Selected cards deleted", "success");
 
-    setSelectedCardIds([])
-    setFlippedCardIds([])
+    setSelectedCardIds([]);
+    setFlippedCardIds([]);
   }
 
   function toggleFlipCard(cardId: string) {
     setFlippedCardIds((currentIds) => {
       if (currentIds.includes(cardId)) {
-        return currentIds.filter((id) => id !== cardId)
+        return currentIds.filter((id) => id !== cardId);
       }
 
-      return [...currentIds, cardId]
-    })
+      return [...currentIds, cardId];
+    });
   }
 
   if (!deck) {
@@ -209,7 +207,7 @@ function DeckDetailsPage() {
           Back to decks
         </Link>
       </section>
-    )
+    );
   }
 
   return (
@@ -324,7 +322,7 @@ function DeckDetailsPage() {
                 onClick={toggleSelectAllCards}
                 className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100"
               >
-                {allCardsSelected ? 'Clear selection' : 'Select all'}
+                {allCardsSelected ? "Clear selection" : "Select all"}
               </button>
 
               <button
@@ -343,17 +341,17 @@ function DeckDetailsPage() {
         ) : (
           <div className="mt-4 grid gap-4">
             {deckCards.map((card) => {
-              const isEditing = editingCardId === card.id
-              const isSelected = selectedCardIds.includes(card.id)
-              const isFlipped = flippedCardIds.includes(card.id)
+              const isEditing = editingCardId === card.id;
+              const isSelected = selectedCardIds.includes(card.id);
+              const isFlipped = flippedCardIds.includes(card.id);
 
               return (
                 <article
                   key={card.id}
                   className={`rounded-lg border p-4 ${
                     isSelected
-                      ? 'border-slate-900 bg-slate-50'
-                      : 'border-slate-200'
+                      ? "border-slate-900 bg-slate-50"
+                      : "border-slate-200"
                   }`}
                 >
                   {isEditing ? (
@@ -364,9 +362,7 @@ function DeckDetailsPage() {
                         </label>
                         <textarea
                           value={editFront}
-                          onChange={(event) =>
-                            setEditFront(event.target.value)
-                          }
+                          onChange={(event) => setEditFront(event.target.value)}
                           rows={3}
                           className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 outline-none focus:border-slate-900"
                         />
@@ -457,7 +453,7 @@ function DeckDetailsPage() {
                         className="mt-4 w-full rounded-xl border border-slate-200 bg-slate-50 p-5 text-left transition hover:bg-slate-100"
                       >
                         <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-                          {isFlipped ? 'Back' : 'Front'}
+                          {isFlipped ? "Back" : "Front"}
                         </p>
 
                         <p className="mt-2 whitespace-pre-wrap text-lg font-semibold text-slate-900">
@@ -465,7 +461,7 @@ function DeckDetailsPage() {
                         </p>
 
                         <p className="mt-3 text-xs text-slate-400">
-                          Click to show {isFlipped ? 'front' : 'back'}
+                          Click to show {isFlipped ? "front" : "back"}
                         </p>
                       </button>
 
@@ -504,13 +500,13 @@ function DeckDetailsPage() {
                     </>
                   )}
                 </article>
-              )
+              );
             })}
           </div>
         )}
       </div>
     </section>
-  )
+  );
 }
 
-export default DeckDetailsPage
+export default DeckDetailsPage;
