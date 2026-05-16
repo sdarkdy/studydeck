@@ -3,10 +3,10 @@ import { createBrowserRouter } from "react-router-dom";
 import MainLayout from "../layouts/MainLayout";
 import HomePage from "../pages/HomePage";
 import DecksPage from "../pages/DecksPage";
+import DeckDetailsPage from "../pages/DeckDetailsPage";
 import StudyPage from "../pages/StudyPage";
 import StatsPage from "../pages/StatsPage";
 import NotFoundPage from "../pages/NotFoundPage";
-import DeckDetailsPage from "../pages/DeckDetailsPage";
 
 export const router = createBrowserRouter([
   {
@@ -22,6 +22,10 @@ export const router = createBrowserRouter([
         element: <DecksPage />,
       },
       {
+        path: "decks/:deckId",
+        element: <DeckDetailsPage />,
+      },
+      {
         path: "study",
         element: <StudyPage />,
       },
@@ -32,10 +36,6 @@ export const router = createBrowserRouter([
       {
         path: "*",
         element: <NotFoundPage />,
-      },
-      {
-        path: "decks/:deckId",
-        element: <DeckDetailsPage />,
       },
     ],
   },

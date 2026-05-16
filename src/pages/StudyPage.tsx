@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { useStudyStore } from "../store/useStudyStore";
 import { useToastStore } from "../store/useToastStore";
@@ -100,7 +100,7 @@ function StudyPage() {
     showToast("Study session started", "success");
   }
 
-  function resetSession() {
+  const resetSession = useCallback(() => {
     setSessionCardIds([]);
     setCurrentIndex(0);
     setIsAnswerVisible(false);
@@ -109,27 +109,30 @@ function StudyPage() {
     setSessionEndedAt(null);
 
     showToast("Study session exited", "info");
-  }
+  }, [showToast]);
 
-  function handleRating(rating: StudyRating) {
-    if (!currentCard) return;
+  const handleRating = useCallback(
+    (rating: StudyRating) => {
+      if (!currentCard) return;
 
-    reviewCard(currentCard.id, rating);
-    showToast("Review saved", "success");
+      reviewCard(currentCard.id, rating);
+      showToast("Review saved", "success");
 
-    setRatings((currentRatings) => [...currentRatings, rating]);
-    setIsAnswerVisible(false);
+      setRatings((currentRatings) => [...currentRatings, rating]);
+      setIsAnswerVisible(false);
 
-    const nextIndex = currentIndex + 1;
+      const nextIndex = currentIndex + 1;
 
-    if (nextIndex >= sessionCards.length) {
-      setSessionEndedAt(new Date());
-      showToast("Session complete", "success");
-      return;
-    }
+      if (nextIndex >= sessionCards.length) {
+        setSessionEndedAt(new Date());
+        showToast("Session complete", "success");
+        return;
+      }
 
-    setCurrentIndex(nextIndex);
-  }
+      setCurrentIndex(nextIndex);
+    },
+    [currentCard, currentIndex, reviewCard, sessionCards.length, showToast],
+  );
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
@@ -186,8 +189,8 @@ function StudyPage() {
     isSessionActive,
     currentCard,
     isAnswerVisible,
-    currentIndex,
-    sessionCards,
+    handleRating,
+    resetSession,
   ]);
 
   function getSessionTimeText() {
