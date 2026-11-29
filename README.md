@@ -1,73 +1,92 @@
-# React + TypeScript + Vite
+# StudyDeck
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)
+![Education](https://img.shields.io/badge/Education-00897B?style=for-the-badge)
 
-Currently, two official plugins are available:
+## Overview
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+StudyDeck is a modern educational web application designed
+to support student learning, study organization, and
+academic productivity.
 
-## React Compiler
+The project explores how web technologies can improve
+the digital learning experience through an accessible
+and user-friendly interface.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Project Objectives
 
-## Expanding the ESLint configuration
+- Improve student productivity.
+- Support organized learning.
+- Provide an intuitive web interface.
+- Apply modern web development practices.
+- Maintain a scalable and reusable codebase.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Technology Stack
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+| Component | Technology |
+|---|---|
+| Programming Language | TypeScript |
+| Build Tool | Vite |
+| Package Management | npm |
+| Version Control | Git and GitHub |
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+## Getting Started
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+### Prerequisites
+
+- Node.js
+- npm
+- Git
+
+### Clone the Repository
+
+```bash
+git clone https://github.com/sdarkdy/studydeck.git
+cd studydeck
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+### Install Dependencies
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
 ```
+
+### Start Development Server
+
+```bash
+npm run dev
+```
+
+### Build for Production
+
+```bash
+npm run build
+```
+
+## Learning Outcomes
+
+- TypeScript development
+- Modern web application development
+- User interface design
+- Package management
+- Frontend architecture
+- Software maintainability
+
+## Potential Future Improvements
+
+- AI-assisted study tools
+- Interactive flashcards
+- Study progress analytics
+- Personalized learning recommendations
+- Cloud synchronization
+- Automated testing
+- Application deployment
+
+## Developer
+
+**Yousef Alhosani**
+
+Application Developer | Data Science & AI Engineering Student
+
+[GitHub Profile](https://github.com/sdarkdy)
